@@ -45,6 +45,14 @@ def test_row_states():
     assert row_state(comp("1", "X", "Expired on 01-Jan-2026")) == C.EXPIRED
     assert row_state(comp("1", "X", "Expiring on 01-Nov-2026")) == C.OK
     assert row_state(comp("1", "X", "Something new")) == C.MISSING      # unknown never reads as cleared
+    # Blank status = entered with no expiry date (2026-12-10): held if a number or issue date is recorded
+    licence = "Drivers License - C (Car)"
+    assert row_state({**comp("1", licence, ""), "complianceDocumentNumber": "6043293"}) == C.OK
+    assert row_state({**comp("1", licence, None), "complianceIssueDate": "2026-12-01T00:00:00"}) == C.OK
+    assert row_state({**comp("1", licence, ""), "complianceDocumentNumber": " "}) == C.MISSING
+    assert row_state(comp("1", licence, "")) == C.MISSING
+    assert row_state({**comp("1", licence, ""), "complianceDocumentNumber": "1",
+                      "complianceExpiryDate": "2026-01-01T00:00:00"}) == C.MISSING
     assert row_state(induction("1", "Competent", True)) == C.OK
     assert row_state(induction("1", "Competent", False)) == C.NO_DOCUMENT
     assert row_state(induction("1", "WR Requirement", False)) == C.MISSING

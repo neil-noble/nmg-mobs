@@ -61,6 +61,15 @@ def row_state(row):
         status = row.get("complianceStatus") or ""
         if status.startswith("Expired"):
             return C.EXPIRED
+        if not status.strip():
+            # PeopleTray leaves the status blank when the item was entered with no expiry date
+            # (2026-12-10: a licence with its number on file but no dates was emailed as Missing).
+            # A recorded document number or issue date means it is held; a blank row with nothing
+            # recorded, or with only an expiry date this function has no clock to judge, stays missing.
+            held = str(row.get("complianceDocumentNumber") or "").strip() or row.get("complianceIssueDate")
+            if held and not row.get("complianceExpiryDate"):
+                return C.OK
+            return C.MISSING
         return C.OK if status.startswith(_OK_PREFIXES) else C.MISSING
     status = row.get("competencyStatus") or ""
     if status == "Competent":
