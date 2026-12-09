@@ -48,6 +48,20 @@ def cmd_build(args):
     (out / "email.html").write_text(render.email_html(report), encoding="utf-8")
     (out / "email.txt").write_text(render.email_text(report), encoding="utf-8")
     (out / "subject.txt").write_text(render.email_subject(report, today), encoding="utf-8")
+    if args.correct_ids:
+        # A corrected re-send: a note naming the people wrongly listed goes above the report.
+        # Only employee IDs come in (public repo); names are looked up here and never printed.
+        ids = [i.strip() for i in args.correct_ids.split(",") if i.strip()]
+        missing = [i for i in ids if i not in people]
+        if missing:
+            sys.exit(f"correction: {len(missing)} employee id(s) not in PeopleTray")
+        prefix, note_html, note_text = render.correction([people[i].name for i in ids], args.correct_item,
+                                                         date.fromisoformat(args.correct_sent))
+        for name, note in (("email.html", note_html), ("email.txt", note_text + "\n\n")):
+            (out / name).write_text(note + (out / name).read_text(encoding="utf-8"), encoding="utf-8")
+        (out / "subject.txt").write_text(prefix + (out / "subject.txt").read_text(encoding="utf-8"),
+                                         encoding="utf-8")
+        print(f"correction note added for {len(ids)} person(s)")
     print(f"{len(people)} profiles; window {today} to {end}; booked {report.booked_count}: "
           f"cleared {len(report.cleared)}, not cleared {len(report.not_cleared)}, "
           f"no work role {len(report.no_role)}, unmatched {len(report.unmatched)}, "
@@ -143,6 +157,9 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("build")
     p.add_argument("--out", default="out")
+    p.add_argument("--correct-ids", default="", help="employee IDs wrongly listed in an earlier email")
+    p.add_argument("--correct-item", default="")
+    p.add_argument("--correct-sent", default="", help="date the wrong email went out, YYYY-MM-DD")
     p.set_defaults(fn=cmd_build)
     p = sub.add_parser("due")
     p.add_argument("--force", action="store_true")

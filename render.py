@@ -85,3 +85,18 @@ def email_text(report):
         gaps = ", ".join(f"{i} ({s})" for i, s in b.person.gaps().items())
         lines.append(f"{b.person.name} | {b.person.employer} | {fmt_day(b.first.day)} | {gaps}")
     return "\n".join(lines) + "\n"
+
+
+def correction(names, item, sent: date):
+    """(subject prefix, html note, text note) for a corrected re-send of a report that went out wrong."""
+    who = ", ".join(names)
+    verb = "was" if len(names) == 1 else "were"
+    text = (f"CORRECTION to the report sent {fmt_day(sent)}: {who} {verb} listed as missing {item}, but it is "
+            f"recorded in PeopleTray. The record had no expiry date, which the check misread as missing; this is "
+            f"fixed. The corrected report follows.")
+    html = (f'<div style="font-family:Aptos,Calibri,Arial,sans-serif;font-size:14px;color:#333334;'
+            f'border-left:4px solid #083045;background:#EEF2F4;padding:8px 12px;margin-bottom:12px">'
+            f"<b>Correction</b> to the report sent {fmt_day(sent)}: <b>{escape(who)}</b> {verb} listed as missing "
+            f"{escape(item)}, but it is recorded in PeopleTray. The record had no expiry date, which the check "
+            f"misread as missing; this is fixed. The corrected report follows.</div>")
+    return "CORRECTION: ", html, text

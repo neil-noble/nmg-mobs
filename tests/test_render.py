@@ -70,3 +70,12 @@ def test_email_subject_and_body():
     html, text = render.email_html(report), render.email_text(report)
     assert "SMITH, Ann" in html and C.DASHBOARD_URL in html
     assert "Police Clearance (missing)" in text
+
+
+def test_correction_note():
+    from datetime import date as _d
+    import render as R
+    prefix, html, text = R.correction(["SMITH, Ann"], "Driver's Licence", _d(2026, 12, 10))
+    assert prefix == "CORRECTION: "
+    assert "SMITH, Ann was listed as missing Driver's Licence" in text and "Thu 10 Dec" in text
+    assert "SMITH, Ann" in html and "Driver&#x27;s Licence" in html
