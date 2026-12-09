@@ -2,7 +2,7 @@ project: NMG Mobilisation Compliance
 phase: operating
 status: live
 created: 2026-10-24
-updated: 2026-11-16
+updated: 2026-12-10
 
 purpose: >
   PeopleTray cannot block a flight/room booking (API is read-only for bookings, no pre-booking hook).
@@ -31,6 +31,10 @@ rules:   # Neil, 2026-10-24
   states:
     ok: compliance "Does not expire" | "Expiry on" | "Expiring on"; competency Competent + document uploaded
     missing: compliance "No document added" (or any unknown status - never read unknown as cleared); competency "WR Requirement"
+    blank_status: (2026-12-10) PeopleTray leaves complianceStatus BLANK when an item is entered with no expiry date. Blank + a
+      document number or issue date (and no expiry date) = ok/held; blank with nothing recorded, or with only an expiry date = missing.
+      Cause of the 2026-12-10 05:00 email listing Daniel AMBROSE (91259) as missing his licence (number on file, no dates; the
+      only blank-status row of 319 licence rows). Commit 25ab22b.
     expired: compliance "Expired on"; competency Expired
     no document: competency Competent but competencyDocumentUploaded=false
     not on work role: the person's work roles carry no row for the item -> a gap (fix the work role)
