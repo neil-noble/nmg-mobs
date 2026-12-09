@@ -35,6 +35,9 @@ rules:   # Neil, 2026-10-24
       document number or issue date (and no expiry date) = ok/held; blank with nothing recorded, or with only an expiry date = missing.
       Cause of the 2026-12-10 05:00 email listing Daniel AMBROSE (91259) as missing his licence (number on file, no dates; the
       only blank-status row of 319 licence rows). Commit 25ab22b.
+    blank_employer: (Neil, 2026-12-10) a person with a BLANK employer stays on the report (dashboard + email) even if company is
+      New Murchison Gold Ltd, until PeopleTray identifies them as NMG (employer field). Do NOT exclude on the company field
+      (company = NMG Ltd for every profile). 15 blank-employer profiles on 2026-12-10, incl. Daniel AMBROSE 91259.
     expired: compliance "Expired on"; competency Expired
     no document: competency Competent but competencyDocumentUploaded=false
     not on work role: the person's work roles carry no row for the item -> a gap (fix the work role)
@@ -133,6 +136,10 @@ trigger:
   pat: own fine-grained PAT 'nmg-mobs cron-job.org' supplied by Neil 2026-10-24 (pasted in chat), stored ONLY in the job's extendedData.headers. Never change its expiry (rotates the value)
   status: WORKING - verified 2026-10-24: first replay 403 (token lacked actions=write); Neil edited the token in place (value unchanged); stored request replayed -> HTTP 204 -> run 40062276815 success, email correctly skipped (already sent)
 incidents:
+  - '2026-12-10 05:00 email listed Daniel AMBROSE as missing Driver''s Licence (blank PeopleTray status, see rules.states.blank_status).
+    Fixed 25ab22b; correction re-sent to MOBS_REPORT_TO (3) via new workflow mobs_correction.yml (inputs employee_ids/item/sent_date;
+    IDs only, names looked up in the build) run 48431414255, 07:36 AWST, subject prefixed CORRECTION:. Accepted by Brevo; delivery NOT
+    confirmed (no Brevo API key locally - Brevo > Transactional > Logs)'
   - '2026-11-04 ~10:00 UTC (18:00 AWST): "not updating" = GitHub-wide outage (Git Operations/Actions incident). 10:05 UTC cron-job.org dispatch got HTTP 500; manual re-runs failed at the push step with "Permission denied (publickey)" (deploy key + secret unchanged, OHS dashboard failing the same way). No code/config fault. Diagnose: cron-job.org history (key in PeopleTray DAS/reference/Cronjob_api_key.txt), gh run list, githubstatus.com'
 next:
   - raise with PeopleTray whether bookings can be hard-gated on compliance natively
