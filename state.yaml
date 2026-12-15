@@ -115,7 +115,7 @@ architecture:
     Missing/Expired/No document cells filled, header navy, frozen + autofilter). Email order unchanged.
     Font (2026-11-16): Figtree (Google Fonts) -> Proxima Nova -> Aptos; was Montserrat.
   guard: artifact mobs-sent-<date> exists <=> that day's email sent; mobs-alerted-<date> caps failure alerts at 1/day
-  local_run: python run.py build --out out   # key from C:\claude\PeopleTray DAS\reference (not in this repo)
+  local_run: python run.py build --out out   # key from C:\claude\NMG PeopleTray DAS\reference (not in this repo)
 
 verified:
   - '2026-11-15 completeness check (Neil: ESA shows 3, a 4th is missing): compliance feed 19 pages = totalRecords 1821, all 4 ESA people present; flights/rooms feeds uncapped (Oct-Jan pull 4706/26135 rows); unmatched 0. The 4th is absent only because their next booking is after the 14-day window; they appear once it enters the window. No code fault. Rebuilt via dispatch run 43651118359 (381 profiles, booked 210, cleared 196, not cleared 7, no role 7)'
