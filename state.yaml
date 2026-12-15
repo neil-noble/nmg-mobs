@@ -1,8 +1,8 @@
-project: NMG Mobilisation Compliance
+﻿project: NMG Mobilisation Compliance
 phase: operating
 status: live
 created: 2026-10-24
-updated: 2026-12-10
+updated: 2026-12-15
 
 purpose: >
   PeopleTray cannot block a flight/room booking (API is read-only for bookings, no pre-booking hook).
@@ -127,6 +127,19 @@ verified:
   - '2026-10-24 page screenshot checked at 1280px and 390px (no horizontal scroll)'
   - '2026-10-24 first Actions run 40047205848 (dispatch, send_email=true): all steps green, same counts as local; site Pages run 40047380781 deployed; live page serves 257/175/39/43; marker mobs-sent-2026-10-24 written; email arrived in Neil gmail (Updates tab); run log contains no names (grep 0)'
 
+nmg_employees_page:   # Neil, 2026-12-15
+  what: second dashboard, same build/rules/design, ONLY employer New Murchison Gold Ltd (everyone else out, blank employer
+    included; unmatched bookings kept only if they carry the NMG employer). model.assess_all(only_employers=C.NMG_ONLY_EMPLOYERS)
+  lock: encrypted (lock.py, AES-256-GCM/PBKDF2 310k, same loader scheme as MSMS/PHMP/Doc Control) with the shared NMG team
+    password = repo secret TEAM_PASSWORD (set 2026-12-15 from NMG MSMS Tracker/private/team-code.txt). Rotate with the other
+    gated tools. sessionStorage key mobs-nmg-pw keeps the 15-min reload unlocked. Build fails in Actions if the secret is missing;
+    local run without it writes out/nmg/preview.html (plain, never published)
+  url: https://neil-noble.github.io/nmg-mobs-site/nmg/
+  site_repo: nmg-mobs-site pages.yml now copies nmg/index.html into _site (commit d46c8ac) - without it nmg/ 404s
+  wix_page: NOT YET - manual editor step for Neil (new page + HTML embed of the url above)
+  no_email: dashboard only (nothing asked)
+  verified_2026_12_15: run 49505798275 green (47 NMG employees, 33 booked, 27 not cleared, 2 no role); live URL 200, no names in
+    source; unlocked live in Chromium, no console errors, wrong password refused, reload re-opens; 3961px tall at 1237 wide
 trigger:
   service: cron-job.org
   job_id: 8711243
