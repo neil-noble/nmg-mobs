@@ -195,12 +195,14 @@ def _flight_matcher(people):
     return match
 
 
-def _match(people, flights, rooms, start: date, end: date, split_stays=False):
+def _match(people, flights, rooms, start: date, end: date, split_stays=False, only_employers=None):
     """Bookings from start..end per employeeId, plus bookings matched to no profile.
 
     Rooms: one booking per person (first night + night count), or with split_stays one per run of
-    consecutive nights, so a later return trip reads as its own booking."""
+    consecutive nights, so a later return trip reads as its own booking.
+    only_employers: keep only unmatched bookings carrying one of these employers (the NMG page)."""
     match = _flight_matcher(people)
+    _employer_out = (lambda e: not _employer_in(e, only_employers)) if only_employers else _employer_out_all
 
     bookings = defaultdict(set)        # employeeId -> {Booking}
     unmatched = {}                     # name -> Unmatched
@@ -261,8 +263,15 @@ def _status(person):
     return "n" if person.gaps() else "c"
 
 
+def _employer_in(employer, employers):
+    return (employer or "").strip().casefold() in {e.casefold() for e in employers}
+
+
 def _employer_out(employer):
-    return (employer or "").strip().casefold() in {e.casefold() for e in C.ALL_EXCLUDED_EMPLOYERS}
+    return _employer_in(employer, C.ALL_EXCLUDED_EMPLOYERS)
+
+
+_employer_out_all = _employer_out
 
 
 def _excluded(person, status):
@@ -358,17 +367,22 @@ class Workforce:
 
 
 def assess_all(people, flights, rooms, today: date, horizon_days=C.HORIZON_DAYS,
-               days=C.LOOKAHEAD_DAYS) -> Workforce:
+               days=C.LOOKAHEAD_DAYS, only_employers=None) -> Workforce:
+    """only_employers: keep ONLY people whose employer is one of these, whatever their status, and
+    ignore the usual employer exclusions (the password-locked NMG employees page; Neil 2026-12-15).
+    A blank employer is not in scope."""
     end = today + timedelta(days=days - 1)
     horizon = today + timedelta(days=horizon_days - 1)
-    bookings, unmatched = _match(people, flights, rooms, today, horizon, split_stays=True)
+    bookings, unmatched = _match(people, flights, rooms, today, horizon, split_stays=True,
+                                 only_employers=only_employers)
     history = site_history(people, flights, rooms, today)
     workers, excluded = [], 0
     for eid, person in people.items():
         if person.is_placeholder:
             continue
         status = _status(person)
-        if _excluded(person, status):
+        out = (not _employer_in(person.employer, only_employers)) if only_employers else _excluded(person, status)
+        if out:
             excluded += 1
             continue
         last, tonight = history.get(eid, (None, False))

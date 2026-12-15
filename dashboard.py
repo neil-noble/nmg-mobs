@@ -59,11 +59,11 @@ def _json_for_script(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
 
-def page(workforce, generated: datetime):
-    return html(data(workforce), f"{workforce.horizon:%d %b %Y}", generated)
+def page(workforce, generated: datetime, title=C.TITLE, heading="Mobilisation compliance", lede=C.LEDE):
+    return html(data(workforce), f"{workforce.horizon:%d %b %Y}", generated, title, heading, lede)
 
 
-def html(d, horizon: str, generated: datetime):
+def html(d, horizon: str, generated: datetime, title=C.TITLE, heading="Mobilisation compliance", lede=C.LEDE):
     """The page from already-built data (page() for a build; also lets a design be previewed on live data)."""
     stamp = f"{generated:%a} {generated.day} {generated:%b %Y} · {generated:%H:%M}"
     return (
@@ -77,13 +77,12 @@ def html(d, horizon: str, generated: datetime):
         '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap">'
         f'<link rel="icon" href="{FAVICON}">'
-        f"<title>{escape(C.TITLE)}</title><style>{CSS}</style></head><body>"
+        f"<title>{escape(title)}</title><style>{CSS}</style></head><body>"
         '<main class="canvas">'
         '<header class="masthead"><p class="eyebrow">New Murchison Gold <span aria-hidden="true">·</span> Crown Prince</p>'
-        '<div class="mh-row"><h1>Mobilisation compliance</h1>'
+        f'<div class="mh-row"><h1>{escape(heading)}</h1>'
         f'<p class="stamp"><span class="dot" aria-hidden="true"></span>Updated <time>{stamp}</time> AWST</p></div>'
-        "<p class=\"lede\">Every Crown Prince worker in PeopleTray against the five mobilisation items: medical, "
-        "D&amp;A screen, police clearance, driver's licence and site induction.</p></header>"
+        f'<p class="lede">{escape(lede, quote=False)}</p></header>'
         f"{BODY}"
         f'<footer class="foot"><p>Source: PeopleTray. Rebuilt every hour; this page reloads itself every 15 minutes. '
         f"Next bookings are read up to {escape(horizon)}.</p></footer></main>"

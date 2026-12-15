@@ -179,6 +179,28 @@ def test_all_workers_keep_the_employer_exclusions():
     assert [w.person.last for w in wf.workers] == ["KEEP"]
     assert wf.excluded == 2
 
+
+def test_nmg_page_holds_only_nmg_employees():
+    # NMG employees page (Neil, 2026-12-15): only New Murchison Gold Ltd, whatever their status; everyone
+    # else out, blank employer included. Not-cleared and no-work-role NMG people stay on it.
+    nmg = dict(employer="new murchison gold ltd ")
+    rows = (full_set("1", **nmg)
+            + [comp("2", "Pre Employment Medical", "No document added", first="Bo", last="GAP", email="2@x.au", **nmg),
+               comp("3", "Other", "Does not expire", role="", first="Cy", last="NOROLE", email="3@x.au", **nmg)]
+            + full_set("4", first="Di", last="CONTRACTOR", email="4@x.au", employer="Drill West")
+            + full_set("5", first="Ed", last="BLANK", email="5@x.au", employer="")
+            + full_set("6", first="Fi", last="MEEKA", email="6@x.au", employer="Meeka Metals"))
+    flights = [flight("Gus", "NMGNOPROFILE", "2026-10-26", "g@x.au") | {"employer": "New Murchison Gold Ltd"},
+               flight("Hal", "OTHERNOPROFILE", "2026-10-26", "h@x.au") | {"employer": "Drill West"}]
+    wf = assess_all(build_people(rows), flights, [], TODAY, only_employers=C.NMG_ONLY_EMPLOYERS)
+    assert sorted(w.person.last for w in wf.workers) == ["GAP", "NOROLE", "SMITH"]
+    assert {w.person.last: w.status for w in wf.workers} == {"GAP": "n", "NOROLE": "r", "SMITH": "c"}
+    assert [u.name for u in wf.unmatched] == ["NMGNOPROFILE, Gus"]
+    assert wf.excluded == 3
+    # The normal page is unchanged: no NMG person on it.
+    assert sorted(w.person.last for w in assess_all(build_people(rows), flights, [], TODAY).workers) == \
+        ["BLANK", "CONTRACTOR"]
+
 def test_separate_stays_are_separate_bookings():
     people = build_people(full_set("1"))
     rooms = [room("1", "2026-10-25"), room("1", "2026-10-26"), room("1", "2026-11-20"), room("1", "2026-11-21")]

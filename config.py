@@ -73,3 +73,16 @@ ALERT_MARKER = "mobs-alerted-{date}"
 # ── Dashboard ─────────────────────────────────────────────────────────────────
 TITLE = "NMG Mobilisation Compliance"
 DASHBOARD_URL = "https://www.emergencyservicesaustralia.com.au/nmgmobs"
+LEDE = ("Every Crown Prince worker in PeopleTray against the five mobilisation items: medical, "
+        "D&A screen, police clearance, driver's licence and site induction.")
+
+# ── NMG employees page (Neil, 2026-12-15) ──────────────────────────────────────
+# A second dashboard, same rules and design, holding ONLY these employers (everyone else, blank
+# employer included, is left out). It names NMG staff, so it is published encrypted behind the
+# shared NMG team password (secret TEAM_PASSWORD) at nmg-mobs-site/nmg/.
+NMG_ONLY_EMPLOYERS = ("New Murchison Gold Ltd",)
+NMG_TITLE = "NMG Employee Mobilisation Compliance"
+NMG_HEADING = "NMG employee mobilisation"
+NMG_LEDE = ("Every New Murchison Gold employee in PeopleTray against the five mobilisation items: medical, "
+            "D&A screen, police clearance, driver's licence and site induction.")
+NMG_PAGE_DIR = "nmg"

@@ -20,6 +20,7 @@ from pathlib import Path
 
 import config as C
 import dashboard
+import lock
 import peopletray
 import render
 from model import assess, assess_all, build_people
@@ -45,6 +46,7 @@ def cmd_build(args):
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(dashboard.page(workforce, now), encoding="utf-8")
+    nmg = _build_nmg_page(people, flights, rooms, today, now, out)
     (out / "email.html").write_text(render.email_html(report), encoding="utf-8")
     (out / "email.txt").write_text(render.email_text(report), encoding="utf-8")
     (out / "subject.txt").write_text(render.email_subject(report, today), encoding="utf-8")
@@ -70,10 +72,38 @@ def cmd_build(args):
     print(f"dashboard: {len(workforce.workers)} workers (booked to {horizon} {booked}, no booking "
           f"{len(workforce.workers) - booked}), unmatched {len(workforce.unmatched)}, "
           f"excluded by employer {workforce.excluded}")
+    print(f"NMG employees page: {len(nmg.workers)} employees (booked "
+          f"{sum(1 for w in nmg.workers if w.next)}, not cleared {sum(w.status == 'n' for w in nmg.workers)}, "
+          f"no work role {sum(w.status == 'r' for w in nmg.workers)}), unmatched {len(nmg.unmatched)}")
     uninducted = workforce.uninducted_on_site()
     print(f"no site induction: on site now {sum(w.on_site for w in uninducted)}, "
           f"been to site {sum(not w.on_site for w in uninducted)}")
     print("missing by item: " + ", ".join(f"{k} {v}" for k, v in report.gap_counts().items()))
+
+
+def _build_nmg_page(people, flights, rooms, today, now, out):
+    """The NMG-employees-only dashboard, locked with the team password (Neil, 2026-12-15).
+
+    Only the encrypted page is written under out/nmg/. Without TEAM_PASSWORD a local run writes a plain
+    preview beside it instead (out/ is never committed); in Actions a missing password fails the build."""
+    nmg = assess_all(people, flights, rooms, today, only_employers=C.NMG_ONLY_EMPLOYERS)
+    inner = dashboard.page(nmg, now, title=C.NMG_TITLE, heading=C.NMG_HEADING, lede=C.NMG_LEDE)
+    folder = out / C.NMG_PAGE_DIR
+    folder.mkdir(parents=True, exist_ok=True)
+    password = os.environ.get("TEAM_PASSWORD", "").strip()
+    if password:
+        page = lock.locked_page(inner, password, C.NMG_TITLE,
+                                "Mobilisation compliance for New Murchison Gold employees. "
+                                "Enter the team password to open it.", "mobs-nmg-pw")
+        if any(w.person.name in page for w in nmg.workers):
+            sys.exit("NMG page: a name leaked past the encryption")
+        (folder / "index.html").write_text(page, encoding="utf-8")
+    elif os.environ.get("GITHUB_ACTIONS"):
+        sys.exit("TEAM_PASSWORD is not set: the NMG employees page cannot be locked")
+    else:
+        (folder / "preview.html").write_text(inner, encoding="utf-8")
+        print("TEAM_PASSWORD not set: wrote an unlocked local preview only")
+    return nmg
 
 
 def _output(**values):
