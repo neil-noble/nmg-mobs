@@ -1,4 +1,4 @@
-﻿project: NMG Mobilisation Compliance
+project: NMG Mobilisation Compliance
 phase: operating
 status: live
 created: 2026-10-24
@@ -136,7 +136,7 @@ nmg_employees_page:   # Neil, 2026-12-15
     local run without it writes out/nmg/preview.html (plain, never published)
   url: https://neil-noble.github.io/nmg-mobs-site/nmg/
   site_repo: nmg-mobs-site pages.yml now copies nmg/index.html into _site (commit d46c8ac) - without it nmg/ 404s
-  wix_page: NOT YET - manual editor step for Neil (new page + HTML embed of the url above)
+  wix_page: https://www.emergencyservicesaustralia.com.au/nmgmobcompliance   # LIVE 2026-12-15 (Neil; title 'NMG GG | Mobilisation Compliance - NMG Only'); frame 1425x4764 stretched; unlock verified inside the frame. NMG Hub tile links here
   no_email: dashboard only (nothing asked)
   verified_2026_12_15: run 49505798275 green (47 NMG employees, 33 booked, 27 not cleared, 2 no role); live URL 200, no names in
     source; unlocked live in Chromium, no console errors, wrong password refused, reload re-opens; 3961px tall at 1237 wide
