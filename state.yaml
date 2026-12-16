@@ -2,7 +2,7 @@ project: NMG Mobilisation Compliance
 phase: operating
 status: live
 created: 2026-10-24
-updated: 2026-12-15
+updated: 2026-12-16
 
 purpose: >
   PeopleTray cannot block a flight/room booking (API is read-only for bookings, no pre-booking hook).
@@ -49,6 +49,12 @@ rules:   # Neil, 2026-10-24
   employer_exclusions: (Neil, 2026-10-24) not-cleared people from New Murchison Gold Ltd, and no-work-role people from
     Meeka Metals / WestGold, are left out entirely (not shown, not counted; config.*_EXCLUDED_EMPLOYERS, case-insensitive).
     Cleared NMG people still count. Build log prints 'excluded by employer N' (49 on 2026-10-24)
+  perth_workgroup: (Neil, 2026-12-16) people whose PeopleTray workgroup starts with PER (PER - Administration / Finance /
+    Management = Perth office) are left out of the contractor dashboard AND the email, whatever employer (blank included)
+    or status (config.PERTH_WORKGROUP_PREFIX, Person.is_perth, in model._excluded). NOT applied to the NMG employees page.
+    On 2026-12-16: 8 PER people, 6 NMG Ltd (already out) + 2 blank employer (newly out). Commit a398ea4, run 49720605088 green
+    (dashboard 279 workers, email window booked 201: 197 cleared / 4 not cleared). Hub tile renamed 'Mobilisation Compliance
+    Dashboard Contracting Partners Only' same day.
   window: today .. today+13 (14 days, AWST) - the EMAIL only (unchanged)
   dashboard_scope: (Neil, 2026-11-15) EVERY worker in the compliance feed, booked or not, same employer exclusions;
     next booking read out to HORIZON_DAYS=365 (one flights/rooms pull serves email + page); room stays split into
