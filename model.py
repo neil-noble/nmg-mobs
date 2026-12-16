@@ -34,6 +34,11 @@ class Person:
         return self.first.casefold() in {n.casefold() for n in C.PLACEHOLDER_FIRST_NAMES}
 
     @property
+    def is_perth(self):
+        """Perth-based (workgroup PER - ...): off the contractor page and email (Neil, 2026-12-16)."""
+        return self.workgroup.upper().startswith(C.PERTH_WORKGROUP_PREFIX.upper())
+
+    @property
     def is_stw(self):
         return any(r.startswith(C.STW_ROLE_PREFIX) for r in self.roles)
 
@@ -276,7 +281,7 @@ _employer_out_all = _employer_out
 
 def _excluded(person, status):
     employer = person.employer.strip().casefold()
-    if _employer_out(employer):
+    if _employer_out(employer) or person.is_perth:
         return True
     if status == "r":
         return employer in {e.casefold() for e in C.NO_ROLE_EXCLUDED_EMPLOYERS}

@@ -8,7 +8,7 @@ TODAY = date(2026, 10, 24)
 
 def comp(eid, name, status, role="*Permanent / Long Term Worker", **kw):
     row = {"employeeId": eid, "firstName": kw.get("first", "Ann"), "lastName": kw.get("last", "SMITH"),
-           "employer": kw.get("employer", "NMG"), "workgroup": "CPO", "workEmail": kw.get("email", f"{eid}@x.au"),
+           "employer": kw.get("employer", "NMG"), "workgroup": kw.get("workgroup", "CPO"), "workEmail": kw.get("email", f"{eid}@x.au"),
            "workRole": role, "complianceName": name, "complianceStatus": status,
            "competencyName": None, "competencyStatus": None, "competencyDocumentUploaded": False}
     return row
@@ -240,3 +240,22 @@ def test_placeholder_profiles_are_ignored():
     assert r.booked_count == 1 and r.unmatched == []
     wf = assess_all(people, [], rooms, TODAY)
     assert [w.person.last for w in wf.workers] == ["SMITH"] and wf.unmatched == []
+
+
+def test_perth_workgroup_left_out_of_contractor_page_and_email():
+    # Neil, 2026-12-16: workgroup starting PER (Perth office) is out of the dashboard and the email,
+    # blank employer included; the NMG employees page keeps its NMG Perth staff.
+    per = dict(workgroup="PER - Administration")
+    rows = (full_set("1", employer="", **per)
+            + full_set("2", first="Bo", last="KEEP", email="2@x.au", employer="")
+            + full_set("3", first="Cy", last="NMGPER", email="3@x.au", employer="New Murchison Gold Ltd",
+                       workgroup="PER - Management"))
+    people = build_people(rows)
+    flights = [flight("Ann", "SMITH", "2026-10-26", "1@x.au"), flight("Bo", "KEEP", "2026-10-26", "2@x.au")]
+    wf = assess_all(people, flights, [], TODAY)
+    assert [w.person.last for w in wf.workers] == ["KEEP"]
+    r = assess(people, flights, [], TODAY)
+    assert [b.person.last for b in r.cleared] == ["KEEP"]
+    assert [b.person.last for b in r.excluded] == ["SMITH"]
+    nmg = assess_all(people, flights, [], TODAY, only_employers=C.NMG_ONLY_EMPLOYERS)
+    assert [w.person.last for w in nmg.workers] == ["NMGPER"]

@@ -51,6 +51,10 @@ STW_ROLE_PREFIX = "*Short Term Worker"
 ALL_EXCLUDED_EMPLOYERS = ("New Murchison Gold Ltd", "Meeka Metals")
 NOT_CLEARED_EXCLUDED_EMPLOYERS = ("New Murchison Gold Ltd",)
 NO_ROLE_EXCLUDED_EMPLOYERS = ("Meeka Metals", "WestGold")
+#: Perth-based personnel: a PeopleTray workgroup starting with this (PER - Administration / Finance /
+#: Management) is left out of the contractor dashboard AND the email, whatever the employer (blank
+#: included) or status (Neil, 2026-12-16). Not applied to the NMG employees page. Case-insensitive.
+PERTH_WORKGROUP_PREFIX = "PER"
 
 # ── Item states ───────────────────────────────────────────────────────────────
 OK = "ok"
