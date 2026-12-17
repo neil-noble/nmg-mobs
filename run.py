@@ -45,7 +45,11 @@ def cmd_build(args):
     workforce = assess_all(people, flights, rooms, today)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "index.html").write_text(dashboard.page(workforce, now), encoding="utf-8")
+    # The contractor dashboard is locked with the team password too (Neil, 2026-12-18): it lists
+    # names with medical / D&A / police status, so the public site repo holds only ciphertext.
+    _write_locked(dashboard.page(workforce, now), workforce, out, C.TITLE,
+                  "Mobilisation compliance for contracting partners. Enter the team password to open it.",
+                  "mobs-pw")
     nmg = _build_nmg_page(people, flights, rooms, today, now, out)
     (out / "email.html").write_text(render.email_html(report), encoding="utf-8")
     (out / "email.txt").write_text(render.email_text(report), encoding="utf-8")
@@ -88,22 +92,29 @@ def _build_nmg_page(people, flights, rooms, today, now, out):
     preview beside it instead (out/ is never committed); in Actions a missing password fails the build."""
     nmg = assess_all(people, flights, rooms, today, only_employers=C.NMG_ONLY_EMPLOYERS)
     inner = dashboard.page(nmg, now, title=C.NMG_TITLE, heading=C.NMG_HEADING, lede=C.NMG_LEDE)
-    folder = out / C.NMG_PAGE_DIR
+    _write_locked(inner, nmg, out / C.NMG_PAGE_DIR, C.NMG_TITLE,
+                  "Mobilisation compliance for New Murchison Gold employees. "
+                  "Enter the team password to open it.", "mobs-nmg-pw")
+    return nmg
+
+
+def _write_locked(inner, workforce, folder, title, blurb, store_key):
+    """Write folder/index.html encrypted with the shared NMG team password (TEAM_PASSWORD).
+
+    Without the password a local run writes an unlocked preview.html beside it instead (out/ is never
+    committed); in Actions a missing password fails the build, so nothing plain is ever published."""
     folder.mkdir(parents=True, exist_ok=True)
     password = os.environ.get("TEAM_PASSWORD", "").strip()
     if password:
-        page = lock.locked_page(inner, password, C.NMG_TITLE,
-                                "Mobilisation compliance for New Murchison Gold employees. "
-                                "Enter the team password to open it.", "mobs-nmg-pw")
-        if any(w.person.name in page for w in nmg.workers):
-            sys.exit("NMG page: a name leaked past the encryption")
+        page = lock.locked_page(inner, password, title, blurb, store_key)
+        if any(w.person.name in page for w in workforce.workers):
+            sys.exit(f"{title}: a name leaked past the encryption")
         (folder / "index.html").write_text(page, encoding="utf-8")
     elif os.environ.get("GITHUB_ACTIONS"):
-        sys.exit("TEAM_PASSWORD is not set: the NMG employees page cannot be locked")
+        sys.exit(f"TEAM_PASSWORD is not set: {title} cannot be locked")
     else:
         (folder / "preview.html").write_text(inner, encoding="utf-8")
-        print("TEAM_PASSWORD not set: wrote an unlocked local preview only")
-    return nmg
+        print(f"TEAM_PASSWORD not set: wrote an unlocked local preview of {title} only")
 
 
 def _output(**values):
