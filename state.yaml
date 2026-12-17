@@ -2,7 +2,7 @@ project: NMG Mobilisation Compliance
 phase: operating
 status: live
 created: 2026-10-24
-updated: 2026-12-16
+updated: 2026-12-18
 
 purpose: >
   PeopleTray cannot block a flight/room booking (API is read-only for bookings, no pre-booking hook).
@@ -63,7 +63,10 @@ rules:   # Neil, 2026-10-24
   bookings:
     flights: /api/v2/powerbi/flightbookings; no employeeId -> match workEmail, else unique first+last name, else "unmatched" section; skip cancel=true / bookingStatus Cancelled; Waitlisted counts
     rooms: /api/v2/powerbi/roombookings (exact duplicates - dedupe); employeeId; a stay shows as first night + night count
-  dashboard_privacy: names + which item is missing, public (Neil chose explicitly 2026-10-24)
+  dashboard_privacy: names + which item is missing (Neil 2026-10-24); since 2026-12-18 the contractor dashboard is LOCKED
+    with the shared NMG team password (run._write_locked, sessionStorage key mobs-pw; same lock.py as the nmg/ page).
+    Public site repo holds only loader + ciphertext. Verified 2026-12-18: run 50165421521 green, live URL shows the lock,
+    wrong password refused, unlocks direct + inside Wix /nmgmobs (frame 4764 = page 4764), reload stays open.
   email: daily, first hourly build >= 05:00 AWST (05:05 cron-job.org run; Neil 2026-10-25, was 06:00); to skesavan@, jonjon.matias@, admin@newmurchgold.com.au (secret MOBS_REPORT_TO, set 2026-10-25; Neil no longer on it)
   refresh: hourly - primary cron-job.org job 8711243 at :05 Perth (see trigger:), backup GitHub cron '35 * * * *'; page meta-refresh 15 min
 
