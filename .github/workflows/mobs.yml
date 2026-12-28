@@ -94,6 +94,11 @@ jobs:
 
       - name: Send the email
         if: steps.due.outputs.due == 'yes'
+        env:
+          # Trial route from the NMG address. Delete these secrets to go back to Brevo.
+          MAILJET_API_KEY: ${{ secrets.MAILJET_API_KEY }}
+          MAILJET_SECRET_KEY: ${{ secrets.MAILJET_SECRET_KEY }}
+          MAILJET_FROM: ${{ secrets.MAILJET_FROM }}
         run: python run.py send --out out
 
       - name: Record today as sent

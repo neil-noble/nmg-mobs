@@ -153,29 +153,48 @@ def _recipients():
     return to
 
 
-def _send(subject, text, html, to):
-    user, password = os.environ.get("BREVO_USERNAME", ""), os.environ.get("BREVO_PASSWORD", "")
-    if not user or not password:
-        sys.exit("BREVO_USERNAME / BREVO_PASSWORD are not set")
+def _deliver(host, port, user, password, sender, subject, text, html, to):
     msg = EmailMessage()
     msg["Subject"] = subject
-    msg["From"] = formataddr((C.FROM_NAME, C.FROM_ADDRESS))
+    msg["From"] = formataddr((C.FROM_NAME, sender))
     msg["To"] = ", ".join(to)
     msg.set_content(text)
     if html:
         msg.add_alternative(html, subtype="html")
-    with smtplib.SMTP(C.SMTP_HOST, C.SMTP_PORT, timeout=60) as server:
+    with smtplib.SMTP(host, port, timeout=60) as server:
         server.starttls()
         server.login(user, password)
-        server.send_message(msg, from_addr=C.FROM_ADDRESS, to_addrs=to)
+        server.send_message(msg, from_addr=sender, to_addrs=to)
+
+
+def _send(subject, text, html, to):
+    user, password = os.environ.get("BREVO_USERNAME", ""), os.environ.get("BREVO_PASSWORD", "")
+    if not user or not password:
+        sys.exit("BREVO_USERNAME / BREVO_PASSWORD are not set")
+    _deliver(C.SMTP_HOST, C.SMTP_PORT, user, password, C.FROM_ADDRESS, subject, text, html, to)
+
+
+def _send_report(subject, text, html, to):
+    """The daily report: Mailjet when it is set up, else (or if it fails) Brevo. Returns the route."""
+    key, secret, sender = (os.environ.get(n, "") for n in ("MAILJET_API_KEY", "MAILJET_SECRET_KEY", "MAILJET_FROM"))
+    if key and secret and sender:
+        try:
+            _deliver(C.MAILJET_HOST, C.MAILJET_PORT, key, secret, sender, subject, text, html, to)
+            return "Mailjet"
+        except (smtplib.SMTPException, OSError) as err:
+            # Type only: SMTP errors can quote addresses, and this log is public.
+            print(f"::warning::Mailjet send failed ({type(err).__name__}); using Brevo instead")
+    _send(subject, text, html, to)
+    return "Brevo"
 
 
 def cmd_send(args):
     out = Path(args.out)
     to = _recipients()
-    _send((out / "subject.txt").read_text(encoding="utf-8"), (out / "email.txt").read_text(encoding="utf-8"),
-          (out / "email.html").read_text(encoding="utf-8"), to)
-    print(f"report emailed to {len(to)} recipient(s)")
+    route = _send_report((out / "subject.txt").read_text(encoding="utf-8"),
+                         (out / "email.txt").read_text(encoding="utf-8"),
+                         (out / "email.html").read_text(encoding="utf-8"), to)
+    print(f"report emailed to {len(to)} recipient(s) via {route}")
 
 
 def cmd_alert(args):

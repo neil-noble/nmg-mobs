@@ -14,7 +14,13 @@ repos:
   site: https://github.com/neil-noble/nmg-mobs-site     # PUBLIC, Pages build_type=workflow, one orphan commit per build
   pages_url: https://neil-noble.github.io/nmg-mobs-site/
   wix_page: https://www.emergencyservicesaustralia.com.au/nmgmobs   # LIVE (verified 2026-11-04): HtmlComponent url = pages_url
-secrets: [PT_API_KEY, BREVO_USERNAME, BREVO_PASSWORD, MOBS_REPORT_TO, SITE_DEPLOY_KEY]
+secrets: [PT_API_KEY, BREVO_USERNAME, BREVO_PASSWORD, MOBS_REPORT_TO, SITE_DEPLOY_KEY, MAILJET_API_KEY, MAILJET_SECRET_KEY, MAILJET_FROM]
+nmg_sender_trial_2026_12_29:
+  what: daily report sent from Neil's NMG address (secret MAILJET_FROM) through Mailjet, same account as Moodle LMS; falls back to Brevo/ESA if Mailjet fails; failure alerts stay on Brevo/ESA
+  evidence: single test to Neil's own NMG inbox landed in Inbox, no warning (2026-12-29)
+  undo: delete the three MAILJET_* repo secrets
+  watchdog: reads Brevo only, so this job shows amber (no Brevo events) during the trial
+  next: first trial send 2026-12-30 05:05 AWST - check Mailjet status and ask a recipient; after NMG IT (back 2027-01-04) adds Brevo DNS records, authenticate newmurchgold.com.au in Brevo and move all NMG projects there
 public_repo_rules:
   - logs print counts only, never names
   - no report file is uploaded as an artifact (artifacts are public); only empty sent/alert markers

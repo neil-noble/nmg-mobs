@@ -52,4 +52,7 @@ jobs:
           BREVO_USERNAME: ${{ secrets.BREVO_USERNAME }}
           BREVO_PASSWORD: ${{ secrets.BREVO_PASSWORD }}
           MOBS_REPORT_TO: ${{ secrets.MOBS_REPORT_TO }}
+          MAILJET_API_KEY: ${{ secrets.MAILJET_API_KEY }}
+          MAILJET_SECRET_KEY: ${{ secrets.MAILJET_SECRET_KEY }}
+          MAILJET_FROM: ${{ secrets.MAILJET_FROM }}
         run: python run.py send --out out
