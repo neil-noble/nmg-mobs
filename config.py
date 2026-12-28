@@ -68,10 +68,6 @@ SMTP_HOST = "smtp-relay.brevo.com"
 SMTP_PORT = 587
 FROM_ADDRESS = "neil.noble@emergencyservicesaustralia.com.au"
 FROM_NAME = "NMG Mobilisation Compliance"
-#: Trial (Neil, 2026-12-29): the daily report goes from his NMG address through Mailjet while the
-#: MAILJET_* secrets are set; without them, or if Mailjet refuses it, it goes by the route above.
-MAILJET_HOST = "in-v3.mailjet.com"
-MAILJET_PORT = 587
 SUBJECT = "Mobilisation compliance - {count} booked {noun} not cleared - {date}"
 #: Daily report time; the first hourly build at or after it sends the email.
 SEND_AT_HOUR = 5   # Neil, 2026-10-25 (was 6)
