@@ -55,6 +55,9 @@ NO_ROLE_EXCLUDED_EMPLOYERS = ("Meeka Metals", "WestGold")
 #: Management) is left out of the contractor dashboard AND the email, whatever the employer (blank
 #: included) or status (Neil, 2026-12-16). Not applied to the NMG employees page. Case-insensitive.
 PERTH_WORKGROUP_PREFIX = "PER"
+#: Individual people left out of the contractor dashboard AND the email (Neil, 2027-01-02). PeopleTray
+#: employee IDs only: this repo is public, so never put a name here.
+EXCLUDED_EMPLOYEE_IDS = ("91313", "91314", "91315")
 
 # ── Item states ───────────────────────────────────────────────────────────────
 OK = "ok"

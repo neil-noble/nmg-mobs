@@ -281,7 +281,7 @@ _employer_out_all = _employer_out
 
 def _excluded(person, status):
     employer = person.employer.strip().casefold()
-    if _employer_out(employer) or person.is_perth:
+    if person.employee_id in C.EXCLUDED_EMPLOYEE_IDS or _employer_out(employer) or person.is_perth:
         return True
     if status == "r":
         return employer in {e.casefold() for e in C.NO_ROLE_EXCLUDED_EMPLOYERS}

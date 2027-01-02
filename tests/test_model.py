@@ -156,6 +156,19 @@ def test_excluded_employers():
     assert sorted(b.person.last for b in r.excluded) == ["MEEKA", "NMGNOROLE", "SMITH", "WG"]
     assert r.booked_count == 1
 
+def test_excluded_people_by_id():
+    # Individuals out of the dashboard and the email, bookings included (Neil, 2027-01-02)
+    eid = C.EXCLUDED_EMPLOYEE_IDS[0]
+    rows = full_set(eid, employer="") + full_set("2", first="Bo", last="KEEP", email="2@x.au", employer="")
+    people = build_people(rows)
+    flights = [flight("Ann", "SMITH", "2026-10-26"), flight("Bo", "KEEP", "2026-10-26", "2@x.au")]
+    rooms = [room(eid, "2026-10-25")]
+    r = assess(people, flights, rooms, TODAY)
+    assert [b.person.last for b in r.cleared] == ["KEEP"] and r.not_cleared == r.no_role == r.unmatched == []
+    wf = assess_all(people, flights, rooms, TODAY)
+    assert [w.person.last for w in wf.workers] == ["KEEP"] and wf.unmatched == []
+
+
 def test_all_workers_listed_with_next_booking():
     rows = (full_set("1") + full_set("2", first="Bo", last="LATER", email="2@x.au")
             + full_set("3", first="Cy", last="NONE", email="3@x.au"))
