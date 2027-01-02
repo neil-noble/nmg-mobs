@@ -52,8 +52,9 @@ def cmd_build(args):
     _write_locked(dashboard.page(workforce, now), workforce, out, C.TITLE,
                   "Mobilisation compliance for contracting partners. Enter the team password to open it.",
                   "mobs-pw")
-    _write_power_bi_feed(workforce, now)
+    _write_power_bi_feed(workforce, now, "POWERBI_FEED")
     nmg = _build_nmg_page(people, flights, rooms, today, now, out)
+    _write_power_bi_feed(nmg, now, "POWERBI_NMG_FEED")
     (out / "email.html").write_text(render.email_html(report), encoding="utf-8")
     (out / "email.txt").write_text(render.email_text(report), encoding="utf-8")
     (out / "subject.txt").write_text(render.email_subject(report, today), encoding="utf-8")
@@ -88,12 +89,12 @@ def cmd_build(args):
     print("missing by item: " + ", ".join(f"{k} {v}" for k, v in report.gap_counts().items()))
 
 
-def _write_power_bi_feed(workforce, now):
-    """The dashboard's people as tables for the Power BI copy (only when POWERBI_FEED names a file).
+def _write_power_bi_feed(workforce, now, setting):
+    """A dashboard's people as tables for its Power BI copy (only when `setting` names a file).
 
     A fault here is a warning: it never stops the dashboard or the email. Only its type is printed,
     because the message could hold a name."""
-    path = os.environ.get("POWERBI_FEED", "").strip()
+    path = os.environ.get(setting, "").strip()
     if not path:
         return
     try:

@@ -1,4 +1,4 @@
-"""The contractor dashboard's people as flat tables, for a Power BI report that mirrors the page.
+"""A dashboard's people as flat tables, for a Power BI report that mirrors the page.
 
 Nothing is decided here: every status comes from dashboard.data(). Power BI only counts and filters,
 as the page's own script does. The file holds names, so it is never committed or uploaded as an artifact."""
@@ -66,7 +66,8 @@ def build_feed(d, horizon, generated: datetime):
                      for k, s in enumerate(p["st"]) if s != "ok"]
     labels = [f"{date.fromisoformat(x):%a} {date.fromisoformat(x).day}" for x in days]
     labels[0] = f"Today {date.fromisoformat(days[0]).day}"
-    return {"People": rows, "Gaps": gaps, # -1 = no booking in these days: its own row, so Power BI never adds a "(Blank)" day
+    return {"People": rows, "Gaps": gaps,
+            # -1 = no booking in these days: its own row, so Power BI never adds a "(Blank)" day
             "Days": [{"DayOrder": -1, "Day": "Not in these days"}] + [{"DayOrder": n, "Day": x} for n, x in enumerate(labels)],
             "Texts": [{"Panel": "Updated", "Value": f"{generated:%a} {generated.day} {generated:%b %Y} · {generated:%H:%M} AWST"},
                       {"Panel": "Horizon", "Value": horizon}]}

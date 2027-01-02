@@ -67,12 +67,23 @@ def test_a_feed_fault_only_warns_and_never_prints_a_name(monkeypatch, capsys, tm
         raise ValueError("ZED, Ann")
     monkeypatch.setenv("POWERBI_FEED", str(tmp_path / "f.json"))
     monkeypatch.setattr(run.dashboard, "data", boom)
-    run._write_power_bi_feed(type("W", (), {"horizon": datetime(2028, 1, 1)})(), datetime(2027, 1, 2))
+    run._write_power_bi_feed(type("W", (), {"horizon": datetime(2028, 1, 1)})(), datetime(2027, 1, 2), "POWERBI_FEED")
     out = capsys.readouterr().out
     assert "::warning::" in out and "ZED" not in out and not (tmp_path / "f.json").exists()
 
 
 def test_no_feed_is_written_unless_asked(monkeypatch, capsys):
     monkeypatch.delenv("POWERBI_FEED", raising=False)
-    run._write_power_bi_feed(None, None)
+    run._write_power_bi_feed(None, None, "POWERBI_FEED")
     assert capsys.readouterr().out == ""
+
+
+def test_each_dashboard_writes_only_its_own_file(monkeypatch, tmp_path):
+    monkeypatch.delenv("POWERBI_FEED", raising=False)
+    monkeypatch.setenv("POWERBI_NMG_FEED", str(tmp_path / "nmg.json"))
+    monkeypatch.setattr(run.dashboard, "data", lambda workforce: DATA)
+    wf = type("W", (), {"horizon": datetime(2028, 1, 1)})()
+    run._write_power_bi_feed(wf, datetime(2027, 1, 2), "POWERBI_FEED")
+    assert not list(tmp_path.iterdir())
+    run._write_power_bi_feed(wf, datetime(2027, 1, 2), "POWERBI_NMG_FEED")
+    assert [p.name for p in tmp_path.iterdir()] == ["nmg.json"]

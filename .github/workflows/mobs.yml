@@ -58,6 +58,7 @@ jobs:
           # The shared NMG team password: locks the NMG employees page (out/nmg/).
           TEAM_PASSWORD: ${{ secrets.TEAM_PASSWORD }}
           POWERBI_FEED: out/mobs.feed.json
+          POWERBI_NMG_FEED: out/nmg.feed.json
         run: python run.py build --out out
 
       - name: Push to public site repo
@@ -123,6 +124,15 @@ jobs:
         env:
           POWERBI_BLOB_URL: ${{ secrets.POWERBI_BLOB_URL }}
         run: python powerbi_upload.py out/mobs.feed.json
+
+      # The same for the NMG employees page, with its own write-only address.
+      - name: Send the NMG employees Power BI feed
+        if: ${{ !cancelled() && hashFiles('out/nmg.feed.json') != '' }}
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          POWERBI_BLOB_URL: ${{ secrets.POWERBI_NMG_BLOB_URL }}
+        run: python powerbi_upload.py out/nmg.feed.json
 
       - name: Alert on failure
         id: alert
