@@ -57,6 +57,7 @@ jobs:
           PT_API_KEY: ${{ secrets.PT_API_KEY }}
           # The shared NMG team password: locks the NMG employees page (out/nmg/).
           TEAM_PASSWORD: ${{ secrets.TEAM_PASSWORD }}
+          POWERBI_FEED: out/mobs.feed.json
         run: python run.py build --out out
 
       - name: Push to public site repo
@@ -112,6 +113,16 @@ jobs:
           path: sent-marker.txt
           retention-days: 30
           overwrite: true
+
+      # The dashboard's figures as flat tables, for its Power BI copy. A failure here never affects the
+      # dashboard or the email. The address holds a key that can only write this one file.
+      - name: Send the Power BI feed
+        if: ${{ !cancelled() && hashFiles('out/mobs.feed.json') != '' }}
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          POWERBI_BLOB_URL: ${{ secrets.POWERBI_BLOB_URL }}
+        run: python powerbi_upload.py out/mobs.feed.json
 
       - name: Alert on failure
         id: alert

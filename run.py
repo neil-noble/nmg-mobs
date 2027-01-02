@@ -23,6 +23,7 @@ import dashboard
 import lock
 import nmg_mail
 import peopletray
+import powerbi_feed
 import render
 from model import assess, assess_all, build_people
 
@@ -51,6 +52,7 @@ def cmd_build(args):
     _write_locked(dashboard.page(workforce, now), workforce, out, C.TITLE,
                   "Mobilisation compliance for contracting partners. Enter the team password to open it.",
                   "mobs-pw")
+    _write_power_bi_feed(workforce, now)
     nmg = _build_nmg_page(people, flights, rooms, today, now, out)
     (out / "email.html").write_text(render.email_html(report), encoding="utf-8")
     (out / "email.txt").write_text(render.email_text(report), encoding="utf-8")
@@ -84,6 +86,21 @@ def cmd_build(args):
     print(f"no site induction: on site now {sum(w.on_site for w in uninducted)}, "
           f"been to site {sum(not w.on_site for w in uninducted)}")
     print("missing by item: " + ", ".join(f"{k} {v}" for k, v in report.gap_counts().items()))
+
+
+def _write_power_bi_feed(workforce, now):
+    """The dashboard's people as tables for the Power BI copy (only when POWERBI_FEED names a file).
+
+    A fault here is a warning: it never stops the dashboard or the email. Only its type is printed,
+    because the message could hold a name."""
+    path = os.environ.get("POWERBI_FEED", "").strip()
+    if not path:
+        return
+    try:
+        powerbi_feed.write_feed(dashboard.data(workforce), f"{workforce.horizon:%d %b %Y}", now, path)
+        print("Power BI feed written")
+    except Exception as err:
+        print(f"::warning::Power BI feed not written ({type(err).__name__})")
 
 
 def _build_nmg_page(people, flights, rooms, today, now, out):
